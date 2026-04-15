@@ -1,0 +1,127 @@
+openapi: 3.0.0
+info:
+  title: Gestion des ingrédients API
+  description: API pour la gestion des ingrédients et de leurs stocks.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Serveur de développement
+
+paths:
+  /ingredients:
+    get:
+      summary: Récupérer tous les ingrédients
+      operationId: getAllIngredients
+      responses:
+        '200':
+          description: Liste des ingrédients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ingredient'
+
+  /ingredients/{id}:
+    get:
+      summary: Récupérer un ingrédient par son identifiant
+      operationId: getIngredientById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Identifiant de l'ingrédient
+      responses:
+        '200':
+          description: Ingrédient trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ingredient'
+        '404':
+          description: Ingrédient non trouvé
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: "Ingredient.id=1 is not found"
+
+  /ingredients/{id}/stock:
+    get:
+      summary: Récupérer le stock d'un ingrédient à une date et dans une unité
+      operationId: getIngredientStock
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Identifiant de l'ingrédient
+        - name: at
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
+          description: Date et heure (ISO 8601) à laquelle on veut le stock
+        - name: unit
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [PCS, KG, L]
+          description: Unité de mesure souhaitée
+      responses:
+        '200':
+          description: Stock calculé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockValue'
+        '400':
+          description: Paramètre manquant
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: "Either mandatory query parameter `at` or `unit` is not provided."
+        '404':
+          description: Ingrédient non trouvé
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: "Ingredient.id=1 is not found"
+
+components:
+  schemas:
+    Ingredient:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Tomate"
+        category:
+          type: string
+          enum: [VEGETABLE, ANIMAL, MARINE, DAIRY, OTHER]
+          example: "VEGETABLE"
+        price:
+          type: number
+          format: double
+          example: 1.5
+    StockValue:
+      type: object
+      properties:
+        unit:
+          type: string
+          enum: [PCS, KG, L]
+          example: "KG"
+        value:
+          type: number
+          format: double
+          example: 12.5
